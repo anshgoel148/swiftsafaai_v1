@@ -1,0 +1,95 @@
+Project: SwiftSafaai Frontend (MVP)
+Goal: Build a single-file React + Tailwind UI (no external UI libs, no keys) that matches these flows and auto-falls back to offline mock if the API isn’t reachable.
+Note: Match the API contract defined in the backend prompt. Statuses on server are UPPERCASE; UI shows lowercase chips.
+
+Brand/UI
+
+Charcoal background, lime accents, rounded 2xl, subtle glassmorphism, Inter/Manrope-like.
+
+Tabs / Screens (all in one component, tabbed)
+
+Customer
+
+Hero: “Cleaning at your door in 20 minutes.”
+
+Booking form: task select, locality select (Rajouri Garden, Tagore Garden, Subhash Nagar), name, phone, address.
+
+OTP gate (demo OTP 2025) → Tracking screen with live status pills: new → assigned → enroute → arrived → in_progress → completed.
+
+“Recent requests” table (last 6).
+
+Worker
+
+Pick current worker from dropdown; toggle online/offline.
+
+See “Nearby requests” (accept/progress) and “My active jobs”.
+
+Progress flow maps to server UPPERCASE transitions.
+
+Dispatcher
+
+Filters: search, locality, status.
+
+Table of jobs; assign helper dropdown; buttons: “Add demo job”, “Auto-assign newest”, “Refresh”.
+
+Tests
+
+Buttons: API Health, Create Worker, Create Job, List Jobs.
+
+Log area with pass/fail and timestamps.
+
+API base detection (must implement exactly)
+// Precedence:
+// 1) URL ?api=... (e.g., https://frontend.repl.co/?api=https://backend.repl.co)
+// 2) window.__API_BASE  (allow setting via <script>window.__API_BASE='...'</script>)
+// 3) process.env.NEXT_PUBLIC_API_BASE
+// 4) default 'http://localhost:3001'
+
+
+Before calling fetch, run GET {API_BASE}/healthz with a 2s timeout.
+
+If it fails (network/CORS), switch to offline mock provider that:
+
+Keeps jobs[] and workers[] in memory,
+
+Seeds 3 online workers in the three localities,
+
+Simulates autoAssign and status progression via setTimeout.
+
+Networking
+
+Use fetch with AbortController timeout.
+
+No external keys/services (no Firebase, no Supabase, etc.).
+
+(Optional) Sockets can be omitted; simple polling or event bus is fine.
+
+Tasks & Pricing (fixed)
+
+sweepmop “Sweep + Mop (1BHK)” ₹149
+
+utensils “Utensils Quick Clean” ₹99
+
+bathroom “Bathroom Quick Clean” ₹149
+
+kitchen “Kitchen Wipe + Platform” ₹179
+
+Acceptance criteria
+
+Works offline (no backend) via mock provider and still demonstrates full flow.
+
+Seamlessly switches to online when /healthz succeeds.
+
+Customer can book → OTP → track; Worker can accept/progress; Dispatcher can assign/filter.
+
+“Tests” tab shows health/create/list logs.
+
+Header badge shows Online @ {API_BASE} or Offline mock mode.
+
+Replit specifics
+
+If frontend and backend are separate Repls: set window.__API_BASE in index.html to your backend URL or pass ?api= in the page URL.
+
+If monorepo: okay to serve static build from Express as well; API remains under /api/*.
+
+Deliverable: Output one React component named SwiftSafaaiMVP (TypeScript OK) with small helpers inline (Logo, StatusPills, JobsTable, etc.). Include a brief README explaining how to point API_BASE.
